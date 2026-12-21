@@ -3,7 +3,7 @@ runtime: org.gnome.Platform
 runtime-version: "51"
 sdk: org.gnome.Sdk
 sdk-extensions:
-  - org.freedesktop.Sdk.Extension.golang
+  - org.freedesktop.Sdk.Extension.rust-stable
 command: switchyard
 
 finish-args:
@@ -33,28 +33,19 @@ modules:
   - name: switchyard
     buildsystem: simple
     build-options:
-      append-path: /usr/lib/sdk/golang/bin
+      prepend-path: /usr/lib/sdk/rust-stable/bin
       env:
-        GOROOT: /usr/lib/sdk/golang
-        GOPATH: /run/build/switchyard/go
-        GOMODCACHE: /run/build/switchyard/go/pkg/mod
-        GOCACHE: /run/ccache/go-build-cache
-        GOPROXY: "off"
-        GOSUMDB: "off"
-        CGO_ENABLED: "1"
+        CARGO_HOME: /run/build/switchyard/cargo
     build-commands:
-      - |
-        . /usr/lib/sdk/golang/enable.sh
-        mkdir -p "$GOCACHE"
-        go build -mod=mod -modcacherw -trimpath -o switchyard-bin ./cmd/switchyard
-      - install -Dm755 switchyard-bin /app/bin/switchyard-bin
+      - cargo --config flatpak/cargo-config.toml build --release --frozen
+      - install -Dm755 target/release/switchyard /app/bin/switchyard-bin
       - install -Dm755 flatpak/switchyard-wrapper.sh /app/bin/switchyard
       - install -Dm644 data/io.github.alyraffauf.Switchyard.desktop /app/share/applications/io.github.alyraffauf.Switchyard.desktop
       - install -Dm644 data/io.github.alyraffauf.Switchyard.metainfo.xml /app/share/metainfo/io.github.alyraffauf.Switchyard.metainfo.xml
       - install -Dm644 data/icons/hicolor/scalable/apps/io.github.alyraffauf.Switchyard.svg /app/share/icons/hicolor/scalable/apps/io.github.alyraffauf.Switchyard.svg
     sources:
-      - go-modules.json
       - type: git
         url: https://github.com/alyraffauf/switchyard
-        tag: v0.18.2
-        commit: d2c2cc412c779d958e1d7a11a788447b0b516168
+        tag: v0.19.0
+        commit: 5c8c62291033e20e7072b7fc9acc14218b048784
+      - cargo-sources.json
